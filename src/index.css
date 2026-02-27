@@ -4,6 +4,38 @@
 
 @layer base {
   body {
-    @apply bg-slate-900 text-white antialiased;
+    @apply bg-slate-950 text-white antialiased;
+    font-family: 'Noto Serif KR', serif;
+  }
+}
+
+@layer utilities {
+  .scrollbar-hide {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+  .scrollbar-hide::-webkit-scrollbar {
+    display: none;
+  }
+
+  .glow-gold {
+    box-shadow: 0 0 20px rgba(234, 179, 8, 0.35);
+  }
+
+  .glow-gold-lg {
+    box-shadow: 0 0 40px rgba(234, 179, 8, 0.45);
+  }
+
+  .text-gradient-gold {
+    background: linear-gradient(135deg, #f59e0b, #eab308, #ca8a04);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .card-glass {
+    background: rgba(255, 255, 255, 0.04);
+    backdrop-filter: blur(16px);
+    border: 1px solid rgba(255, 255, 255, 0.08);
   }
 }

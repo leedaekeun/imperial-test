@@ -1,4 +1,4 @@
-import { motion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 
 export const questions = [
     // --- [E vs I] 에너지 방향 ---
@@ -106,56 +106,86 @@ export const questions = [
     }
 ];
 
+const ANSWER_LABELS = ['A', 'B'];
+
 export default function Question({ questionIndex, onAnswer }) {
     const currentQuestion = questions[questionIndex];
     const progressPercentage = ((questionIndex + 1) / questions.length) * 100;
 
     return (
-        <div className="flex flex-col min-h-screen p-6 relative">
-            <div className="flex-1 mt-12 z-10 w-full max-w-sm mx-auto">
-                {/* Progress Bar */}
-                <div className="mb-8">
-                    <div className="flex justify-between text-yellow-500 text-sm font-semibold mb-2">
-                        <span>질문 {questionIndex + 1} / {questions.length}</span>
-                        <span>{Math.round(progressPercentage)}%</span>
-                    </div>
-                    <div className="h-2 w-full bg-slate-800 rounded-full overflow-hidden border border-white/10">
-                        <motion.div
-                            className="h-full bg-gradient-to-r from-yellow-600 to-yellow-400"
-                            initial={{ width: 0 }}
-                            animate={{ width: `${progressPercentage}%` }}
-                            transition={{ duration: 0.5, ease: "easeOut" }}
-                        />
-                    </div>
-                </div>
-
-                {/* Question Card */}
-                <motion.div
-                    className="bg-white/10 backdrop-blur-md border border-white/20 text-white p-6 sm:p-8 rounded-3xl shadow-xl min-h-[200px] flex items-center justify-center text-center w-full"
-                    key={questionIndex} // key change triggers exit/enter animation
-                    initial={{ opacity: 0, scale: 0.95 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    transition={{ duration: 0.4 }}
-                >
-                    <h2 className="text-lg md:text-xl font-serif leading-relaxed drop-shadow-md break-keep">
-                        {currentQuestion.question}
-                    </h2>
-                </motion.div>
+        <div className="flex flex-col min-h-screen p-5 relative">
+            {/* Background */}
+            <div className="absolute inset-0 z-0 pointer-events-none overflow-hidden">
+                <div className="absolute top-[-10%] right-[-10%] w-72 h-72 bg-yellow-500/8 rounded-full blur-[80px]" />
+                <div className="absolute bottom-[5%] left-[-10%] w-56 h-56 bg-amber-700/8 rounded-full blur-[60px]" />
             </div>
 
-            {/* Answer Buttons */}
-            <div className="z-10 w-full max-w-sm mx-auto pb-8 flex flex-col gap-4">
-                {currentQuestion.answers.map((answer, index) => (
-                    <motion.button
-                        key={index}
-                        onClick={() => onAnswer(answer.type)}
-                        whileHover={{ scale: 1.02 }}
-                        whileTap={{ scale: 0.98 }}
-                        className="w-full text-left p-5 bg-slate-800/80 hover:bg-slate-700 backdrop-blur-sm border border-white/10 rounded-2xl transition-colors duration-200 shadow-lg text-sm md:text-base leading-relaxed break-keep"
+            {/* Header */}
+            <div className="z-10 pt-10 w-full max-w-sm mx-auto mb-6">
+                <div className="flex justify-between items-baseline mb-3">
+                    <span className="font-display text-yellow-400/80 text-xs tracking-[0.3em] uppercase">
+                        Q.{String(questionIndex + 1).padStart(2, '0')}
+                    </span>
+                    <span className="text-slate-500 text-xs">
+                        {questionIndex + 1} / {questions.length}
+                    </span>
+                </div>
+
+                {/* Progress bar */}
+                <div className="relative h-1.5 w-full bg-slate-800/80 rounded-full overflow-hidden">
+                    <motion.div
+                        className="h-full bg-gradient-to-r from-amber-600 via-yellow-500 to-yellow-300 rounded-full"
+                        initial={{ width: 0 }}
+                        animate={{ width: `${progressPercentage}%` }}
+                        transition={{ duration: 0.5, ease: 'easeOut' }}
+                    />
+                </div>
+            </div>
+
+            {/* Question Card */}
+            <div className="flex-1 z-10 w-full max-w-sm mx-auto flex flex-col justify-center gap-4">
+                <AnimatePresence mode="wait">
+                    <motion.div
+                        key={questionIndex}
+                        className="card-glass rounded-3xl p-6 flex items-center justify-center text-center relative overflow-hidden min-h-[180px]"
+                        initial={{ opacity: 0, y: 18, scale: 0.97 }}
+                        animate={{ opacity: 1, y: 0, scale: 1 }}
+                        exit={{ opacity: 0, y: -18, scale: 0.97 }}
+                        transition={{ duration: 0.35 }}
                     >
-                        {answer.text}
-                    </motion.button>
-                ))}
+                        <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-yellow-500/30 to-transparent" />
+                        <h2 className="text-base md:text-lg font-serif leading-loose drop-shadow-md break-keep">
+                            {currentQuestion.question}
+                        </h2>
+                    </motion.div>
+                </AnimatePresence>
+
+                {/* Answer Buttons */}
+                <div className="flex flex-col gap-3 pb-8">
+                    {currentQuestion.answers.map((answer, index) => (
+                        <motion.button
+                            key={`${questionIndex}-${index}`}
+                            onClick={() => onAnswer(answer.type)}
+                            whileHover={{
+                                scale: 1.02,
+                                borderColor: 'rgba(234,179,8,0.45)',
+                                boxShadow: '0 0 22px rgba(234,179,8,0.12)',
+                            }}
+                            whileTap={{ scale: 0.97 }}
+                            initial={{ opacity: 0, x: index === 0 ? -16 : 16 }}
+                            animate={{ opacity: 1, x: 0 }}
+                            transition={{ delay: 0.08 + index * 0.1 }}
+                            className="w-full text-left p-4 bg-slate-900/70 border border-white/10 rounded-2xl transition-colors duration-200 shadow-lg flex gap-4 items-start group"
+                        >
+                            <span className="flex-shrink-0 w-8 h-8 rounded-full bg-yellow-500/10 border border-yellow-500/30 text-yellow-400 text-xs font-bold flex items-center justify-center group-hover:bg-yellow-500/20 transition-colors font-display mt-0.5">
+                                {ANSWER_LABELS[index]}
+                            </span>
+                            <span className="text-sm md:text-base leading-relaxed break-keep text-slate-300 group-hover:text-white transition-colors">
+                                {answer.text}
+                            </span>
+                        </motion.button>
+                    ))}
+                </div>
             </div>
         </div>
     );

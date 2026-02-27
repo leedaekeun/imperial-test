@@ -42,7 +42,7 @@ export default function App() {
   };
 
   return (
-    <div className="max-w-md mx-auto min-h-screen relative overflow-hidden bg-slate-900 text-white font-sans">
+    <div className="max-w-md mx-auto min-h-screen relative overflow-x-hidden bg-slate-950 text-white font-serif">
       <AnimatePresence mode="wait">
         {step === 'intro' && (
           <motion.div

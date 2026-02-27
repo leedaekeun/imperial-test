@@ -1,8 +1,7 @@
 import { useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
-import { Share2, Link, RotateCcw } from 'lucide-react';
+import { Share2, Link, RotateCcw, Heart, Swords } from 'lucide-react';
 
-// MBTI Result Data Mapping
 const RESULTS_DATA = {
     ENTJ: {
         title: "철혈의 후계자, 1순위 황태자",
@@ -118,15 +117,31 @@ const RESULTS_DATA = {
     }
 };
 
+const SCORE_DIMS = [
+    { left: 'E', right: 'I', leftLabel: '외향', rightLabel: '내향' },
+    { left: 'S', right: 'N', leftLabel: '현실', rightLabel: '직관' },
+    { left: 'T', right: 'F', leftLabel: '사고', rightLabel: '감정' },
+    { left: 'J', right: 'P', leftLabel: '계획', rightLabel: '즉흥' },
+];
+
+function Divider() {
+    return (
+        <div className="flex items-center gap-2 w-full my-5">
+            <div className="flex-1 h-px bg-white/8" />
+            <span className="text-yellow-500/30 text-xs leading-none">✦</span>
+            <div className="flex-1 h-px bg-white/8" />
+        </div>
+    );
+}
+
 export default function Result({ scores, onRetest }) {
     const [toastMsg, setToastMsg] = useState('');
 
-    // Calculate MBTI Type
     const mbtiType = useMemo(() => {
-        const eOrI = scores.E > scores.I ? "E" : "I";
-        const sOrN = scores.S > scores.N ? "S" : "N";
-        const tOrF = scores.T > scores.F ? "T" : "F";
-        const jOrP = scores.J > scores.P ? "J" : "P";
+        const eOrI = scores.E >= scores.I ? 'E' : 'I';
+        const sOrN = scores.S >= scores.N ? 'S' : 'N';
+        const tOrF = scores.T >= scores.F ? 'T' : 'F';
+        const jOrP = scores.J >= scores.P ? 'J' : 'P';
         return eOrI + sOrN + tOrF + jOrP;
     }, [scores]);
 
@@ -140,8 +155,8 @@ export default function Result({ scores, onRetest }) {
                     text: `나의 황실 계급은 [${resultData.title}]입니다! 당신의 계급도 확인해보세요.`,
                     url: window.location.href,
                 });
-            } catch (error) {
-                console.log('공유 취소됨');
+            } catch {
+                // 공유 취소
             }
         } else {
             handleCopyLink();
@@ -152,22 +167,28 @@ export default function Result({ scores, onRetest }) {
         try {
             await navigator.clipboard.writeText(window.location.href);
             setToastMsg('링크가 클립보드에 복사되었습니다.');
-            setTimeout(() => setToastMsg(''), 2000);
-        } catch (err) {
+            setTimeout(() => setToastMsg(''), 2200);
+        } catch {
             setToastMsg('링크 복사에 실패했습니다.');
-            setTimeout(() => setToastMsg(''), 2000);
+            setTimeout(() => setToastMsg(''), 2200);
         }
     };
 
     return (
-        <div className="flex flex-col min-h-[100dvh] p-4 sm:p-6 w-full relative overflow-y-auto">
+        <div className="flex flex-col min-h-[100dvh] p-4 sm:p-5 w-full relative overflow-y-auto scrollbar-hide">
+            {/* Background */}
+            <div className="absolute inset-0 z-0 pointer-events-none">
+                <div className="absolute top-[-5%] right-[-10%] w-72 h-72 bg-yellow-500/8 rounded-full blur-[90px]" />
+                <div className="absolute bottom-[10%] left-[-10%] w-56 h-56 bg-amber-700/8 rounded-full blur-[70px]" />
+            </div>
+
             {/* Toast */}
             {toastMsg && (
                 <motion.div
-                    initial={{ opacity: 0, y: -20 }}
+                    initial={{ opacity: 0, y: -16 }}
                     animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -20 }}
-                    className="absolute top-4 left-1/2 -translate-x-1/2 bg-slate-800 text-white px-4 py-2 rounded-full text-sm shadow-xl z-50 whitespace-nowrap"
+                    exit={{ opacity: 0, y: -16 }}
+                    className="fixed top-5 left-1/2 -translate-x-1/2 bg-slate-800 border border-white/10 text-white px-5 py-2.5 rounded-full text-sm shadow-xl z-50 whitespace-nowrap"
                 >
                     {toastMsg}
                 </motion.div>
@@ -175,69 +196,138 @@ export default function Result({ scores, onRetest }) {
 
             {/* Result Card */}
             <motion.div
-                className="flex-1 w-full flex flex-col items-center bg-white/10 backdrop-blur-md border border-white/20 rounded-3xl p-6 shadow-2xl mt-4 scrollbar-hide"
+                className="relative z-10 flex-1 w-full flex flex-col items-center card-glass rounded-3xl p-6 shadow-2xl mt-4 mb-4 overflow-hidden"
+                initial={{ opacity: 0, scale: 0.97 }}
+                animate={{ opacity: 1, scale: 1 }}
+                transition={{ duration: 0.5 }}
             >
-                <span className="text-yellow-500 font-bold mb-2 tracking-widest text-sm z-10">{mbtiType}</span>
+                {/* Card top shimmer */}
+                <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-yellow-500/40 to-transparent" />
 
-                <h1 className="text-2xl sm:text-3xl font-bold mb-6 text-center text-white drop-shadow-md z-10 break-keep">
-                    &quot;{resultData.title}&quot;
-                </h1>
-
-                <div className="w-48 h-48 sm:w-56 sm:h-56 rounded-full bg-slate-800 border-4 border-yellow-500/50 flex flex-col items-center justify-center p-0 mb-6 shadow-[0_0_30px_rgba(234,179,8,0.2)] z-10 relative overflow-hidden">
-                    {resultData.imageUrl ? (
-                        <img src={resultData.imageUrl} alt={resultData.title} className="w-full h-full object-cover relative z-10" />
-                    ) : (
-                        <>
-                            <div className="absolute inset-0 bg-gradient-to-br from-yellow-500/20 to-transparent blur-xl"></div>
-                            <p className="text-yellow-500/40 text-xs italic text-center relative z-10">Illustration Placeholder</p>
-                        </>
-                    )}
+                {/* MBTI Badge */}
+                <div className="mb-3 px-5 py-1.5 rounded-full bg-yellow-500/10 border border-yellow-500/30">
+                    <span className="font-display text-yellow-400 font-bold tracking-[0.35em] text-sm">
+                        {mbtiType}
+                    </span>
                 </div>
 
-                <p className="text-slate-300 text-center leading-relaxed text-sm sm:text-base mb-8 z-10 font-light break-keep px-2">
+                <h1 className="text-2xl sm:text-3xl font-bold mb-5 text-center text-white drop-shadow-md break-keep leading-snug">
+                    &ldquo;{resultData.title}&rdquo;
+                </h1>
+
+                {/* Character Image */}
+                <div className="relative mb-6 flex-shrink-0">
+                    <div className="w-44 h-44 sm:w-52 sm:h-52 rounded-full overflow-hidden border-2 border-yellow-500/40 glow-gold relative">
+                        {resultData.imageUrl ? (
+                            <img
+                                src={resultData.imageUrl}
+                                alt={resultData.title}
+                                className="w-full h-full object-cover"
+                            />
+                        ) : (
+                            <div className="w-full h-full bg-gradient-to-br from-yellow-500/20 to-slate-800 flex items-center justify-center">
+                                <span className="text-yellow-500/40 text-xs italic text-center px-4">Illustration Placeholder</span>
+                            </div>
+                        )}
+                    </div>
+                    {/* Decorative ring */}
+                    <div className="absolute inset-[-6px] rounded-full border border-yellow-500/15 pointer-events-none" />
+                </div>
+
+                <p className="text-slate-300 text-center leading-loose text-sm sm:text-base font-light break-keep px-1">
                     {resultData.description}
                 </p>
 
-                {/* Compatibility */}
-                <div className="w-full flex justify-between gap-4 mb-8 z-10">
-                    <div className="flex-1 bg-slate-900/50 rounded-2xl p-4 border border-white/5 flex flex-col items-center text-center">
-                        <span className="text-xs text-green-400 mb-1">최고의 궁합</span>
-                        <span className="text-sm font-bold text-white break-keep">{RESULTS_DATA[resultData.bestMatch].title}</span>
-                        <span className="text-xs text-slate-400 mt-1 uppercase">{resultData.bestMatch}</span>
-                    </div>
-                    <div className="flex-1 bg-slate-900/50 rounded-2xl p-4 border border-white/5 flex flex-col items-center text-center">
-                        <span className="text-xs text-red-400 mb-1">최악의 궁합</span>
-                        <span className="text-sm font-bold text-white break-keep">{RESULTS_DATA[resultData.worstMatch].title}</span>
-                        <span className="text-xs text-slate-400 mt-1 uppercase">{resultData.worstMatch}</span>
+                <Divider />
+
+                {/* Score Bars */}
+                <div className="w-full px-1">
+                    <p className="text-center text-xs text-slate-500 mb-3 tracking-widest uppercase font-display">My Score</p>
+                    <div className="flex flex-col gap-2.5">
+                        {SCORE_DIMS.map((dim) => {
+                            const leftVal = scores[dim.left] ?? 0;
+                            const rightVal = scores[dim.right] ?? 0;
+                            const total = leftVal + rightVal || 1;
+                            const leftPct = (leftVal / total) * 100;
+                            const dominant = mbtiType.includes(dim.left) ? dim.left : dim.right;
+
+                            return (
+                                <div key={dim.left} className="flex items-center gap-2">
+                                    <span className={`text-xs font-bold w-5 text-right font-display ${dominant === dim.left ? 'text-yellow-400' : 'text-slate-600'}`}>
+                                        {dim.left}
+                                    </span>
+                                    <div className="flex-1 h-2 bg-slate-800 rounded-full overflow-hidden">
+                                        <motion.div
+                                            className="h-full bg-gradient-to-r from-amber-600 to-yellow-400 rounded-full"
+                                            initial={{ width: 0 }}
+                                            animate={{ width: `${leftPct}%` }}
+                                            transition={{ delay: 0.4, duration: 0.8, ease: 'easeOut' }}
+                                        />
+                                    </div>
+                                    <span className={`text-xs font-bold w-5 font-display ${dominant === dim.right ? 'text-yellow-400' : 'text-slate-600'}`}>
+                                        {dim.right}
+                                    </span>
+                                </div>
+                            );
+                        })}
                     </div>
                 </div>
 
+                <Divider />
+
+                {/* Compatibility */}
+                <div className="w-full flex gap-3">
+                    <div className="flex-1 bg-slate-900/60 rounded-2xl p-4 border border-green-500/10 flex flex-col items-center text-center gap-1">
+                        <Heart className="w-4 h-4 text-green-400 mb-0.5" />
+                        <span className="text-xs text-green-400 font-medium">최고의 궁합</span>
+                        <span className="text-sm font-bold text-white break-keep leading-tight mt-0.5">
+                            {RESULTS_DATA[resultData.bestMatch].title}
+                        </span>
+                        <span className="text-xs text-slate-500 uppercase font-display tracking-wider">
+                            {resultData.bestMatch}
+                        </span>
+                    </div>
+                    <div className="flex-1 bg-slate-900/60 rounded-2xl p-4 border border-red-500/10 flex flex-col items-center text-center gap-1">
+                        <Swords className="w-4 h-4 text-red-400 mb-0.5" />
+                        <span className="text-xs text-red-400 font-medium">최악의 궁합</span>
+                        <span className="text-sm font-bold text-white break-keep leading-tight mt-0.5">
+                            {RESULTS_DATA[resultData.worstMatch].title}
+                        </span>
+                        <span className="text-xs text-slate-500 uppercase font-display tracking-wider">
+                            {resultData.worstMatch}
+                        </span>
+                    </div>
+                </div>
+
+                <Divider />
+
                 {/* Actions */}
-                <div className="w-full flex flex-col gap-3 mt-auto z-10">
+                <div className="w-full flex flex-col gap-3 mt-auto">
                     <div className="flex gap-3">
                         <motion.button
                             onClick={handleShare}
-                            whileTap={{ scale: 0.95 }}
-                            className="flex-1 flex items-center justify-center gap-2 py-4 bg-yellow-500 text-slate-900 font-bold rounded-xl shadow-lg"
+                            whileTap={{ scale: 0.96 }}
+                            whileHover={{ scale: 1.02, boxShadow: '0 0 24px rgba(234,179,8,0.35)' }}
+                            className="flex-1 flex items-center justify-center gap-2 py-4 bg-gradient-to-r from-amber-600 to-yellow-400 text-slate-900 font-bold rounded-xl shadow-lg transition-all duration-200"
                         >
-                            <Share2 className="w-5 h-5" />
+                            <Share2 className="w-4 h-4" />
                             <span>공유하기</span>
                         </motion.button>
                         <motion.button
                             onClick={handleCopyLink}
-                            whileTap={{ scale: 0.95 }}
-                            className="px-6 flex items-center justify-center bg-slate-700 text-white rounded-xl shadow-lg border border-white/10"
+                            whileTap={{ scale: 0.96 }}
+                            className="px-5 flex items-center justify-center bg-slate-800 text-white rounded-xl shadow-lg border border-white/10 hover:bg-slate-700 transition-colors"
                         >
-                            <Link className="w-5 h-5" />
+                            <Link className="w-4 h-4" />
                         </motion.button>
                     </div>
 
                     <motion.button
                         onClick={onRetest}
-                        whileTap={{ scale: 0.95 }}
-                        className="w-full flex items-center justify-center gap-2 py-4 bg-transparent text-white font-medium rounded-xl border border-white/20 hover:bg-white/5 transition-colors"
+                        whileTap={{ scale: 0.96 }}
+                        className="w-full flex items-center justify-center gap-2 py-4 bg-transparent text-slate-400 font-medium rounded-xl border border-white/10 hover:bg-white/5 hover:text-white transition-all"
                     >
-                        <RotateCcw className="w-5 h-5" />
+                        <RotateCcw className="w-4 h-4" />
                         <span>테스트 다시하기</span>
                     </motion.button>
                 </div>

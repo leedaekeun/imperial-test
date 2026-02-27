@@ -5,7 +5,13 @@ export default {
     "./src/**/*.{js,ts,jsx,tsx}",
   ],
   theme: {
-    extend: {},
+    extend: {
+      fontFamily: {
+        'display': ['Cinzel', 'serif'],
+        'serif': ['"Noto Serif KR"', 'Georgia', 'serif'],
+        'sans': ['"Noto Serif KR"', 'sans-serif'],
+      },
+    },
   },
   plugins: [],
 }
